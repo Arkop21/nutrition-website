@@ -51,34 +51,37 @@ def calculate(age, weight_kg, cm_height, gender, activity, goal):
 
 # ---------------- AI FUNCTION ----------------
 
+# ---------------- AI FUNCTION ----------------
+
 def generate_ai_plan(BMI, goal, Cal, Prot, Fat, Carbs):
 
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
+        print("GROQ ERROR: GROQ_API_KEY is missing")
         return "❌ Set GROQ_API_KEY first"
 
     url = "https://api.groq.com/openai/v1/chat/completions"
 
     headers = {
-        "Authorization": f"Bearer {api_key}",
+        "Authorization": f"Bearer {api_key.strip()}",
         "Content-Type": "application/json"
     }
 
     data = {
-        "model": "llama-3.1-8b-instant",  # ✅ FIXED MODEL
+        "model": "openai/gpt-oss-20b",
         "messages": [
             {
                 "role": "user",
                 "content": f"""
 Create a simple Pakistani diet plan.
 
-BMI: {BMI}
+BMI: {BMI:.1f}
 Goal: {goal}
-Calories: {Cal}
-Protein: {Prot}
-Fat: {Fat}
-Carbs: {Carbs}
+Calories: {Cal:.0f}
+Protein: {Prot:.1f}g
+Fat: {Fat:.1f}g
+Carbs: {Carbs:.1f}g
 
 Keep it short, practical, and structured (breakfast, lunch, dinner).
 """
@@ -87,17 +90,19 @@ Keep it short, practical, and structured (breakfast, lunch, dinner).
     }
 
     try:
-        response = requests.post(url, headers=headers, json=data)
+        response = requests.post(url, headers=headers, json=data, timeout=20)
 
         if response.status_code != 200:
+            print("GROQ API ERROR:", response.status_code, response.text)
             return f"❌ AI ERROR: {response.text}"
 
         result = response.json()
-
         return result["choices"][0]["message"]["content"]
 
     except Exception as e:
+        print("GROQ EXCEPTION:", str(e))
         return f"❌ ERROR: {str(e)}"
+
 
 
 # ---------------- ROUTE ----------------
